@@ -1,0 +1,6 @@
+Model,EER (lower is better),ROC-AUC (higher is better)
+Isolation Forest – 8 average features (first app version),15.3%,0.916
+Isolation Forest – per-key timings,13.9%,0.926
+Isolation Forest – per-key timings + augmentation,8.0%,0.969
+Random Forest – per-key timings (needs impostor examples),5.1%,0.979
+Scaled Manhattan – per-key timings (final app),8.2%,0.968

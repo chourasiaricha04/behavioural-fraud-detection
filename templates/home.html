@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% set nav = "public" %}{% set active = "home" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div>
+            <div class="eyebrow" style="color:#c9a24b">Behavioural biometric fraud detection</div>
+            <h1>Your behaviour is your <span>strongest password</span></h1>
+            <p class="lead">
+                Stolen passwords and OTPs are enough to empty an account. SecureBank checks <em>how</em> you type,
+                move the mouse and touch the screen &mdash; at login and throughout your session &mdash; and stops
+                an intruder even when the credentials are correct.
+            </p>
+            <div class="button-row">
+                <a class="btn gold" href="/login">Open net banking</a>
+                <a class="btn ghost" href="/enroll">Enrol your behaviour</a>
+                <a class="btn ghost" href="/dashboard">Security centre</a>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="small" style="color:#9fb0d4;font-weight:600;letter-spacing:.08em;text-transform:uppercase">Live identity check</div>
+            <div class="row"><span>Keystroke match</span><span class="meter"><i style="width:92%;background:#4ade80"></i></span></div>
+            <div class="row"><span>Mouse match</span><span class="meter"><i style="width:84%;background:#4ade80"></i></span></div>
+            <div class="row"><span>Touch match</span><span class="meter"><i style="width:0%"></i></span></div>
+            <div class="row"><span>Combined risk</span><strong style="color:#c9a24b">Low · ALLOW</strong></div>
+            <p class="small" style="color:#9fb0d4;margin-top:12px">Illustration of the live check shown after login.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Three behavioural signals</div>
+            <h1>Identity from interaction patterns</h1>
+            <div class="gold-rule"></div>
+            <p class="lead">No fingerprint or face scan &mdash; the system learns each customer's natural behaviour and compares every session with it.</p>
+        </div>
+        <div class="grid-3">
+            <div class="card feature">
+                <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h10"/></svg></div>
+                <h3>Keystroke dynamics</h3>
+                <p>How long each key is held and the rhythm between keys.</p>
+                <ul><li>85 timings per phrase</li><li>Scaled Manhattan model</li></ul>
+            </div>
+            <div class="card feature">
+                <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 6.5v3.5"/></svg></div>
+                <h3>Mouse dynamics</h3>
+                <p>Speed, path shape, aiming accuracy and click timing.</p>
+                <ul><li>Pattern check at login</li><li>Re-checked every 10 seconds</li></ul>
+            </div>
+            <div class="card feature">
+                <div class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></div>
+                <h3>Touch dynamics</h3>
+                <p>Tap duration, swipe speed and gesture shape on phones.</p>
+                <ul><li>Automatic on mobile browsers</li><li>Separate touch profile</li></ul>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">How it works</div>
+            <h1>From enrolment to a blocked fraud attempt</h1>
+            <div class="gold-rule"></div>
+        </div>
+        <div class="steps">
+            <div class="card"><h3>Enrol</h3><p>Type a phrase 5 times and complete a short mouse / touch pattern 3 times.</p></div>
+            <div class="card"><h3>Log in</h3><p>Password plus a behaviour check. Risk R = 0.40 K + 0.35 M + 0.25 T.</p></div>
+            <div class="card"><h3>Stay protected</h3><p>Behaviour is re-checked every 10 seconds while you bank.</p></div>
+            <div class="card"><h3>Stop fraud</h3><p>Unusual behaviour asks for an OTP; a takeover locks the session and blocks transfers.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow">Measured results</div>
+            <h1>Evaluated on a public dataset of 51 people</h1>
+            <div class="gold-rule"></div>
+            <p class="lead">CMU Keystroke Dynamics Benchmark, 20,400 typing attempts, keystroke model with 5 enrolment samples.</p>
+        </div>
+        <div class="stats">
+            <div class="card stat"><div class="num">93.7%</div><div class="lbl">Impostors detected (recall)</div></div>
+            <div class="card stat"><div class="num">90.7%</div><div class="lbl">F1 score</div></div>
+            <div class="card stat"><div class="num">8.2%</div><div class="lbl">Equal error rate</div></div>
+            <div class="card stat"><div class="num">0.968</div><div class="lbl">ROC-AUC</div></div>
+        </div>
+
+        <div class="cta">
+            <div>
+                <h2 style="font-family:Georgia,serif;font-size:24px">See it stop an account takeover</h2>
+                <p>Log in, then let someone else use the mouse &mdash; the session locks within about 30 seconds.</p>
+            </div>
+            <div class="button-row" style="margin:0">
+                <a class="btn gold" href="/login">Try net banking</a>
+                <a class="btn ghost" href="/dashboard">Watch the security centre</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

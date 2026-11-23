@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% set nav = "bank" %}{% set active = "account" %}
+{% block title %}My accounts{% endblock %}
+
+{% block content %}
+<main class="page">
+    <div class="container">
+        {% include "_monitor.html" %}
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Net banking</div>
+                <h1>Good to see you, {{ username }}</h1>
+                <p class="lead">Your identity was confirmed by behavioural biometrics and is re-checked continuously while you bank.</p>
+            </div>
+            <span class="secure-chip">● Session protected</span>
+        </div>
+
+        <div class="grid-2">
+            <div class="card balance-card">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <div class="label">Savings account · XXXX 4821</div>
+                    <div class="chipcard"></div>
+                </div>
+                <div class="balance">₹ {{ balance|inr }}</div>
+                <div class="label">Available balance</div>
+                <div class="quick">
+                    <a href="/transfer">Transfer money</a>
+                    <a href="/transfer">Pay a beneficiary</a>
+                    <a href="/dashboard" target="_blank">Security centre</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div><h2>Recent transactions</h2><p>Every transfer is risk-checked before it is sent.</p></div>
+                </div>
+                <table>
+                    {% for t in transactions %}
+                    <tr>
+                        <td><div class="tx-name">{{ t.beneficiary }}</div><span class="pill {{ t.status }}">{{ t.status.replace("_", " ") }}</span></td>
+                        <td class="amount out">− ₹ {{ t.amount|inr }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr><td><div class="tx-name">Salary credit</div><span class="small muted">NEFT · Employer</span></td><td class="amount in">+ ₹ 45,000.00</td></tr>
+                    <tr><td><div class="tx-name">Electricity bill</div><span class="small muted">Bill payment</span></td><td class="amount out">− ₹ 2,310.00</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:20px">
+            <div class="card"><div class="label">Fixed deposit</div><div style="font-size:22px;font-weight:700;font-family:Georgia,serif;margin-top:4px">₹ 2,00,000.00</div><div class="small muted">7.1% p.a. · matures Mar 2027</div></div>
+            <div class="card"><div class="label">Credit card</div><div style="font-size:22px;font-weight:700;font-family:Georgia,serif;margin-top:4px">₹ 8,420.00</div><div class="small muted">Outstanding · due on 5th</div></div>
+            <div class="card"><div class="label">Security status</div><div style="font-size:22px;font-weight:700;font-family:Georgia,serif;margin-top:4px;color:#116b33">Protected</div><div class="small muted">Keyboard · mouse · touch monitoring</div></div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="/static/monitor.js"></script>{% endblock %}

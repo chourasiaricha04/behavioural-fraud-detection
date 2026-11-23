@@ -1,0 +1,409 @@
+{% extends "base.html" %}
+{% set nav = "public" %}{% set active = "dashboard" %}
+{% block title %}Security centre{% endblock %}
+{% block head %}<style>
+        
+
+        
+
+        .dash { width: min(1100px, 94%); margin: 32px auto; }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .dash-eyebrow-unused { color: #2864c5; font-size: 12px; font-weight: bold; letter-spacing: 1.5px; margin: 0 0 6px; }
+        
+        
+        .muted { color: #64748b; font-size: 14px; margin: 0; }
+
+        
+
+        .controls { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+        select { width:auto; padding:8px 12px; } .controls button { padding:8px 14px; }
+
+        .panel {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(28, 41, 64, 0.06);
+        }
+
+        /* ---- stat tiles ---- */
+        .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 20px; }
+        .tile { background: white; border-radius: 12px; padding: 16px 18px; box-shadow: 0 4px 18px rgba(28,41,64,0.06); }
+        .tile .label { font-size: 13px; color: #64748b; display: flex; align-items: center; gap: 6px; }
+        .tile .value { font-size: 30px; font-weight: bold; margin-top: 6px; }
+        @media (max-width: 800px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+
+        /* ---- status badges: colour + icon + label, never colour alone ---- */
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; font-weight: bold; letter-spacing: 0.5px;
+            padding: 3px 9px; border-radius: 999px;
+        }
+        .badge .icon {
+            width: 16px; height: 16px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 11px; color: white;
+        }
+        .ALLOW  .icon, .dot.ALLOW  { background: #0ca30c; }
+        .VERIFY .icon, .dot.VERIFY { background: #fab219; color: #0b0b0b; }
+        .ALERT  .icon, .dot.ALERT  { background: #d03b3b; }
+        .badge.ALLOW  { background: #e7f6e7; color: #006300; }
+        .badge.VERIFY { background: #fff5dd; color: #7a5300; }
+        .badge.ALERT  { background: #fbe9e9; color: #9b1f1f; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        /* ---- chart ---- */
+        .chart-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .legend { display: flex; gap: 14px; font-size: 13px; color: #475569; }
+        .legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .chart-wrap { position: relative; }
+        svg { width: 100%; height: 280px; display: block; }
+        .tooltip {
+            position: absolute; pointer-events: none; display: none;
+            background: #1c2940; color: white; font-size: 13px; line-height: 1.45;
+            padding: 10px 12px; border-radius: 8px; max-width: 280px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+        }
+        .tooltip strong { color: white; }
+        .empty { color: #64748b; font-size: 14px; padding: 40px 0; text-align: center; }
+
+        /* ---- tables ---- */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th { text-align: left; color: #64748b; font-weight: normal; font-size: 13px; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
+        td { padding: 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        td.num { font-variant-numeric: tabular-nums; }
+        td.signals { font-size: 12px; color: #475569; white-space: nowrap; }
+        .reasons { color: #475569; font-size: 13px; }
+        .two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+        .table-scroll { max-height: 420px; overflow-y: auto; }
+
+        footer { color: #94a3b8; font-size: 12px; text-align: center; margin-top: 10px; }
+    
+.tile .value { font-family: Georgia, serif; }
+.tiles .tile { border-top: 3px solid #c9a24b; border: 1px solid #e3e8f1; border-top: 3px solid #c9a24b; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06); }
+.panel { border: 1px solid #e3e8f1; }
+.top-bar h1 { font-family: Georgia, serif; }
+</style>{% endblock %}
+
+{% block content %}
+<main class="page"><div class="container dash-wrap">
+
+    <div class="top-bar">
+        <div>
+            <div class="eyebrow">Security operations centre</div>
+            <h1>Fraud monitoring dashboard</h1>
+            <p class="lead">Logins, live banking sessions, transfers and fraud alerts across all customers.</p>
+        </div>
+        <div class="controls">
+            <label for="userFilter">User</label>
+            <select id="userFilter"><option value="">All users</option></select>
+            <button id="refreshButton" type="button">Refresh</button>
+        </div>
+    </div>
+
+    <!-- Stat tiles -->
+    <div class="tiles">
+        <div class="tile"><div class="label">Total attempts</div><div class="value" id="tTotal">–</div></div>
+        <div class="tile"><div class="label"><span class="dot ALLOW"></span>Allowed</div><div class="value" id="tAllow">–</div></div>
+        <div class="tile"><div class="label"><span class="dot VERIFY"></span>Needs verification</div><div class="value" id="tVerify">–</div></div>
+        <div class="tile"><div class="label"><span class="dot ALERT"></span>Fraud alerts</div><div class="value" id="tAlert">–</div></div>
+        <div class="tile"><div class="label">Flagged rate</div><div class="value" id="tRate">–</div></div>
+    </div>
+
+    <!-- Risk chart -->
+    <section class="panel">
+        <div class="chart-head">
+            <div>
+                <h2>Risk score per attempt</h2>
+                <p class="muted">Last 50 attempts, oldest → newest. Dashed lines are the decision limits.</p>
+            </div>
+            <div class="legend">
+                <span><span class="dot ALLOW"></span>ALLOW (0–40)</span>
+                <span><span class="dot VERIFY"></span>VERIFY (41–70)</span>
+                <span><span class="dot ALERT"></span>ALERT (71–100)</span>
+            </div>
+        </div>
+        <div class="chart-wrap">
+            <svg id="riskChart" role="img" aria-label="Risk score per verification attempt"></svg>
+            <div class="tooltip" id="tooltip"></div>
+        </div>
+    </section>
+
+    <div class="two-col">
+        <!-- Recent attempts -->
+        <section class="panel">
+            <h2>Recent attempts</h2>
+            <p class="muted" style="margin-bottom:12px">Newest first</p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr><th>Time</th><th>User / where</th><th>Decision</th><th>Risk</th><th>Signal match</th><th>Why</th></tr>
+                    </thead>
+                    <tbody id="attemptsBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Users -->
+        <section class="panel">
+            <h2>Enrolled users</h2>
+            <p class="muted" style="margin-bottom:12px">Behavioural profiles</p>
+            <table>
+                <thead><tr><th>User</th><th>Keys</th><th>Mouse</th><th>Touch</th><th>Alerts</th></tr></thead>
+                <tbody id="usersBody"></tbody>
+            </table>
+        </section>
+    </div>
+
+    <div class="two-col">
+        <section class="panel">
+            <h2>Live banking sessions</h2>
+            <p class="muted" style="margin-bottom:12px">Continuous monitoring after login, newest first</p>
+            <table>
+                <thead><tr><th>Started</th><th>User</th><th>Status</th><th>Risk</th><th>Signal match</th><th>Windows</th></tr></thead>
+                <tbody id="sessionsBody"></tbody>
+            </table>
+        </section>
+        <section class="panel">
+            <h2>Money transfers</h2>
+            <p class="muted" style="margin-bottom:12px">Each transfer is risk-checked</p>
+            <table>
+                <thead><tr><th>User</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody id="transfersBody"></tbody>
+            </table>
+        </section>
+    </div>
+
+    <p class="small muted" style="text-align:center;margin-top:16px">Refreshes automatically every 5 seconds</p>
+</div></main>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ICONS = { ALLOW: "✓", VERIFY: "!", ALERT: "✕" };
+const COLORS = { ALLOW: "#0ca30c", VERIFY: "#fab219", ALERT: "#d03b3b" };
+
+function badge(decision) {
+    return `<span class="badge ${decision}"><span class="icon">${ICONS[decision]}</span>${decision}</span>`;
+}
+
+function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text ?? "";
+    return div.innerHTML;
+}
+
+function formatTime(iso) {
+    if (!iso) return "–";
+    const d = new Date(iso);
+    return d.toLocaleDateString([], { day: "2-digit", month: "short" }) + " " +
+           d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+
+const SOURCES = { login: "Bank login", verify: "Test page", session: "During session", transfer: "Money transfer" };
+
+function signals(a) {
+    const parts = [];
+    if (a.k_match != null) parts.push(`Keys ${a.k_match}%`);
+    if (a.m_match != null) parts.push(`Mouse ${a.m_match}%`);
+    if (a.t_match != null) parts.push(`Touch ${a.t_match}%`);
+    if (!parts.length && a.speed_change_percent != null) parts.push(`Speed ${formatSpeed(a.speed_change_percent)}`);
+    return parts.join("<br>") || "–";
+}
+
+function formatSpeed(p) {
+    if (p === null || p === undefined) return "–";
+    if (Math.abs(p) < 0.5) return "same";
+    return p > 0 ? `${p.toFixed(0)}% slower` : `${Math.abs(p).toFixed(0)}% faster`;
+}
+
+// ---------------------------------------------------------------- chart
+
+function drawChart(attempts) {
+    const svg = document.getElementById("riskChart");
+    const tooltip = document.getElementById("tooltip");
+    const W = svg.clientWidth || 900, H = 280;
+    const m = { top: 12, right: 92, bottom: 28, left: 40 };
+    const plotW = W - m.left - m.right, plotH = H - m.top - m.bottom;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+    if (!attempts.length) {
+        svg.innerHTML = "";
+        svg.insertAdjacentHTML("afterend", "");
+        svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#64748b" font-size="14">No verification attempts yet. Try one on the verification page.</text>`;
+        return;
+    }
+
+    const y = v => m.top + plotH - (v / 100) * plotH;
+    const slot = plotW / attempts.length;
+    const barW = Math.max(3, Math.min(28, slot - 2)); // 2px gap between bars
+    let html = "";
+
+    // recessive gridlines + y labels
+    [0, 25, 50, 75, 100].forEach(v => {
+        html += `<line x1="${m.left}" x2="${W - m.right}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "#c3c2b7" : "#e1e0d9"}" stroke-width="1"/>`;
+        html += `<text x="${m.left - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#64748b">${v}</text>`;
+    });
+
+    // bars: rounded top, anchored to baseline
+    attempts.forEach((a, i) => {
+        const x = m.left + i * slot + (slot - barW) / 2;
+        const h = Math.max(2, (a.risk_score / 100) * plotH);
+        const r = Math.min(4, barW / 2, h);
+        const top = y(0) - h;
+        const path = `M${x},${y(0)} V${top + r} Q${x},${top} ${x + r},${top} H${x + barW - r} Q${x + barW},${top} ${x + barW},${top + r} V${y(0)} Z`;
+        html += `<path d="${path}" fill="${COLORS[a.decision]}"/>`;
+    });
+
+    // decision limits
+    [[40, "VERIFY"], [70, "ALERT"]].forEach(([v, label]) => {
+        html += `<line x1="${m.left}" x2="${W - m.right}" y1="${y(v)}" y2="${y(v)}" stroke="#475569" stroke-width="1" stroke-dasharray="4 4"/>`;
+        html += `<text x="${W - m.right + 8}" y="${y(v) + 4}" font-size="11" fill="#475569">${label} (${v})</text>`;
+    });
+
+    // x labels: first and last attempt only
+    html += `<text x="${m.left}" y="${H - 8}" font-size="11" fill="#64748b">${formatTime(attempts[0].created_at)}</text>`;
+    html += `<text x="${W - m.right}" y="${H - 8}" text-anchor="end" font-size="11" fill="#64748b">${formatTime(attempts[attempts.length - 1].created_at)}</text>`;
+
+    // invisible full-height hit targets (bigger than the bar)
+    attempts.forEach((a, i) => {
+        html += `<rect class="hit" data-i="${i}" x="${m.left + i * slot}" y="${m.top}" width="${slot}" height="${plotH}" fill="transparent"/>`;
+    });
+
+    svg.innerHTML = html;
+
+    svg.querySelectorAll(".hit").forEach(rect => {
+        rect.addEventListener("mousemove", e => {
+            const a = attempts[+rect.dataset.i];
+            tooltip.innerHTML =
+                `${badge(a.decision)}<br><strong>Risk ${a.risk_score}/100</strong> · ${escapeHtml(a.username)}<br>` +
+                `${formatTime(a.created_at)}<br>Speed: ${formatSpeed(a.speed_change_percent)}` +
+                (a.reasons.length ? `<br><span style="opacity:.85">${a.reasons.map(escapeHtml).join("<br>")}</span>` : "");
+            tooltip.style.display = "block";
+            const box = svg.getBoundingClientRect();
+            let left = e.clientX - box.left + 14;
+            if (left + 290 > box.width) left = e.clientX - box.left - 294;
+            tooltip.style.left = left + "px";
+            tooltip.style.top = Math.max(0, e.clientY - box.top - 20) + "px";
+        });
+        rect.addEventListener("mouseleave", () => { tooltip.style.display = "none"; });
+    });
+}
+
+// ---------------------------------------------------------------- tables & tiles
+
+function renderTiles(t) {
+    document.getElementById("tTotal").textContent = t.attempts;
+    document.getElementById("tAllow").textContent = t.allow;
+    document.getElementById("tVerify").textContent = t.verify;
+    document.getElementById("tAlert").textContent = t.alert;
+    document.getElementById("tRate").textContent = t.flag_rate + "%";
+}
+
+function renderAttempts(attempts) {
+    const body = document.getElementById("attemptsBody");
+    if (!attempts.length) {
+        body.innerHTML = `<tr><td colspan="6" class="empty">No attempts yet.</td></tr>`;
+        return;
+    }
+    body.innerHTML = attempts.slice().reverse().map(a => `
+        <tr>
+            <td>${formatTime(a.created_at)}</td>
+            <td>${escapeHtml(a.username)}<br><span class="muted" style="font-size:12px">${SOURCES[a.source] || "Test page"}</span></td>
+            <td>${badge(a.decision)}</td>
+            <td class="num"><strong>${a.risk_score}</strong></td>
+            <td class="signals">${signals(a)}</td>
+            <td class="reasons">${a.reasons.map(escapeHtml).join("<br>") || "–"}</td>
+        </tr>`).join("");
+}
+
+function renderUsers(users) {
+    const body = document.getElementById("usersBody");
+    body.innerHTML = users.map(u => `
+        <tr>
+            <td>${escapeHtml(u.username)}</td>
+            <td>${u.model_ready ? "✓" : u.samples + "/5"}</td>
+            <td>${u.mouse_ready ? "✓" : "–"}</td>
+            <td>${u.touch_ready ? "✓" : "–"}</td>
+            <td class="num">${u.alerts}</td>
+        </tr>`).join("") || `<tr><td colspan="5" class="empty">No users yet.</td></tr>`;
+
+    // keep the filter list in sync without losing the current choice
+    const select = document.getElementById("userFilter");
+    const current = select.value;
+    select.innerHTML = `<option value="">All users</option>` +
+        users.map(u => `<option value="${escapeHtml(u.username)}">${escapeHtml(u.username)}</option>`).join("");
+    select.value = current;
+}
+
+const STATE_BADGE = { normal: "ALLOW", unusual: "VERIFY", locked: "ALERT" };
+
+function renderSessions(sessions) {
+    const body = document.getElementById("sessionsBody");
+    body.innerHTML = sessions.map(x => {
+        const state = x.status === "locked" ? "locked" : (x.status === "ended" ? "ended" : (x.last_state || "learning"));
+        const label = STATE_BADGE[state] ? badge(STATE_BADGE[state]).replace(STATE_BADGE[state] + "</span>", state.toUpperCase() + "</span>")
+                                         : `<span class="muted">${state}</span>`;
+        return `<tr>
+            <td>${formatTime(x.started_at)}</td>
+            <td>${escapeHtml(x.username)}<br><span class="muted" style="font-size:12px">${escapeHtml(x.device || "–")}</span></td>
+            <td>${label}</td>
+            <td class="num">${x.last_risk ?? "–"}</td>
+            <td class="signals">${signals(x)}</td>
+            <td class="num">${x.windows}</td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="6" class="empty">No banking sessions yet.</td></tr>`;
+}
+
+function renderTransfers(transfers) {
+    const body = document.getElementById("transfersBody");
+    const map = { COMPLETED: "ALLOW", PENDING_OTP: "VERIFY", BLOCKED: "ALERT" };
+    body.innerHTML = transfers.map(t => `
+        <tr title="${escapeHtml((t.reasons || []).join(" "))}">
+            <td>${escapeHtml(t.username)}<br><span class="muted" style="font-size:12px">to ${escapeHtml(t.beneficiary)}</span></td>
+            <td class="num">₹${Number(t.amount).toLocaleString("en-IN")}</td>
+            <td>${badge(map[t.status]).replace(map[t.status] + "</span>", t.status.replace("_", " ") + "</span>")}</td>
+        </tr>`).join("") || `<tr><td colspan="3" class="empty">No transfers yet.</td></tr>`;
+}
+
+// ---------------------------------------------------------------- load
+
+let lastData = null;
+
+async function loadDashboard() {
+    const user = document.getElementById("userFilter").value;
+    try {
+        const response = await fetch("/api/dashboard" + (user ? "?username=" + encodeURIComponent(user) : ""));
+        const data = await response.json();
+        lastData = data;
+        renderTiles(data.totals);
+        drawChart(data.attempts);
+        renderAttempts(data.attempts);
+        renderUsers(data.users);
+        renderSessions(data.sessions || []);
+        renderTransfers(data.transactions || []);
+    } catch (error) {
+        document.getElementById("attemptsBody").innerHTML =
+            `<tr><td colspan="6" class="empty">Could not load data. Is the Flask server running?</td></tr>`;
+    }
+}
+
+document.getElementById("userFilter").addEventListener("change", loadDashboard);
+document.getElementById("refreshButton").addEventListener("click", loadDashboard);
+window.addEventListener("resize", () => lastData && drawChart(lastData.attempts));
+
+loadDashboard();
+setInterval(loadDashboard, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+,value
+TP (impostor flagged),11947.0
+FN (impostor allowed),803.0
+FP (real user flagged),1656.0
+TN (real user allowed),8544.0
+Accuracy,0.8928540305010894
+Precision,0.878262148055576
+Recall (detection rate),0.9370196078431372
+F1 score,0.9066899404242401
+FAR,0.06298039215686274
+FRR,0.1623529411764706

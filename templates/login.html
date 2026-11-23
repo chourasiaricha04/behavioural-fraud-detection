@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% from "_macros.html" import logo %}
+{% block title %}Net banking login{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/pointer.css">{% endblock %}
+{% block body_attrs %}data-phrase="{{ phrase }}"{% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<div class="auth">
+    <aside class="auth-side">
+        <div>
+            {{ logo() }}
+            <h2>Secure net banking, protected by how you behave</h2>
+            <p>Your password proves what you know. Your typing rhythm, mouse movement and touch gestures prove who you are.</p>
+            <ul class="check-list">
+                <li><span class="tick">✓</span><span><strong>Keystroke check</strong> &mdash; your rhythm on a security phrase</span></li>
+                <li><span class="tick">✓</span><span><strong>Mouse / touch check</strong> &mdash; an 8-target pattern and a slide</span></li>
+                <li><span class="tick">✓</span><span><strong>Continuous protection</strong> &mdash; re-checked every 10 seconds after login</span></li>
+                <li><span class="tick">✓</span><span><strong>Step-up OTP</strong> &mdash; only when something looks unusual</span></li>
+            </ul>
+        </div>
+        <p class="small" style="color:#8ea0c4">SecureBank is a fictional bank built for a final-year project demonstration. Use demo credentials only.</p>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-card">
+            <div class="card">
+                <!-- STEP 1 + 2 -->
+                <section id="loginStep">
+                    <div class="eyebrow">Net banking</div>
+                    <h1 style="font-size:28px">Sign in to your account</h1>
+                    <p class="muted" style="margin-top:6px">Enter your credentials, then complete two quick behaviour checks.</p>
+
+                    <label for="username">Customer ID</label>
+                    <input id="username" autocomplete="off" placeholder="e.g. demo_user">
+
+                    <label for="password">Password</label>
+                    <input id="password" type="password" autocomplete="off">
+
+                    <div class="phrase-section" id="phraseSection">
+                        <label for="phraseBox">Check 1 · Type the security phrase</label>
+                        <div class="phrase">{{ phrase }}</div>
+                        <textarea id="phraseBox" rows="2" style="margin-top:8px" autocomplete="off" autocorrect="off" spellcheck="false"
+                                  placeholder="Click here and type the phrase naturally…"></textarea>
+                        <div class="counter" id="counter">0 / {{ phrase|length }} keys</div>
+                    </div>
+                    <p class="counter" id="touchNote" hidden>On a phone the keyboard check is skipped &mdash; the touch check is used instead.</p>
+
+                    <label id="pointerLabel">Check 2 · Mouse / touch pattern</label>
+                    <div id="pointerTask"></div>
+
+                    <button id="loginButton" type="button" class="block" style="margin-top:18px">Sign in securely</button>
+                    <button id="resetButton" type="button" class="secondary block" style="margin-top:8px">Clear phrase</button>
+                    <p class="message" id="loginMessage"></p>
+                </section>
+
+                <!-- STEP 3 (VERIFY): OTP -->
+                <section id="otpStep" hidden>
+                    <div class="result VERIFY">
+                        <div class="title"><span class="icon">!</span> Additional verification needed</div>
+                        <div id="otpReasons"></div>
+                        <div class="sms">📱 Demo SMS to your registered mobile: one-time code <strong id="demoOtp"></strong></div>
+                    </div>
+                    <label for="otpInput">Enter the 6-digit code</label>
+                    <input id="otpInput" inputmode="numeric" maxlength="6" autocomplete="off">
+                    <button id="otpButton" type="button" class="block" style="margin-top:14px">Verify and continue</button>
+                    <button type="button" class="secondary block restart" style="margin-top:8px">Cancel</button>
+                    <p class="message error" id="otpMessage"></p>
+                </section>
+
+                <!-- ALERT: blocked -->
+                <section id="blockedStep" hidden>
+                    <div class="result ALERT">
+                        <div class="title"><span class="icon">✕</span> Login blocked</div>
+                        <p style="margin-top:6px">The behaviour in this login does not match the account holder. The attempt has been blocked and reported to the security team.</p>
+                        <div id="blockedReasons"></div>
+                        <p style="margin-top:8px">Risk score: <strong id="blockedRisk"></strong> / 100</p>
+                    </div>
+                    <button type="button" class="secondary block restart" style="margin-top:14px">Back to sign in</button>
+                </section>
+            </div>
+            <p class="small muted" style="text-align:center;margin-top:16px">
+                New customer? <a href="/enroll">Enrol your behaviour</a> · <a href="/dashboard">Security centre</a> · <a href="/">Home</a>
+            </p>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/pointer.js"></script>
+<script>
+const PHRASE = document.body.dataset.phrase;
+const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches && !window.matchMedia("(pointer: fine)").matches;
+let pointerResult = null;
+const pointerTask = new PointerTask(document.getElementById("pointerTask"), data => { pointerResult = data; });
+if (IS_TOUCH) {
+    document.getElementById("phraseSection").hidden = true;
+    document.getElementById("touchNote").hidden = false;
+    document.getElementById("pointerLabel").textContent = "Touch pattern check";
+}
+const box = document.getElementById("phraseBox");
+const counter = document.getElementById("counter");
+const loginMessage = document.getElementById("loginMessage");
+
+let events = [];
+let downKeys = new Map();
+
+function clearPhrase(message = "") {
+    events = [];
+    downKeys.clear();
+    box.value = "";
+    counter.textContent = "0 / " + PHRASE.length + " keys";
+    loginMessage.textContent = message;
+}
+
+// Capture key press / release times (same method as enrollment)
+box.addEventListener("keydown", e => {
+    if (e.key.length !== 1 || e.repeat) return;
+    const item = { key: e.key.toLowerCase(), down: performance.now(), up: null };
+    events.push(item);
+    downKeys.set(e.code, item);
+    counter.textContent = events.length + " / " + PHRASE.length + " keys";
+});
+box.addEventListener("keyup", e => {
+    const item = downKeys.get(e.code);
+    if (item) { item.up = performance.now(); downKeys.delete(e.code); }
+});
+box.addEventListener("input", () => {
+    if (box.value.length < events.length) clearPhrase("Text was edited – please type the phrase again without corrections.");
+});
+// Block paste: the typing rhythm must be real
+box.addEventListener("paste", e => { e.preventDefault(); loginMessage.textContent = "Pasting is not allowed – please type the phrase."; });
+
+document.getElementById("resetButton").addEventListener("click", () => { clearPhrase(); box.focus(); });
+
+function reasonsHtml(reasons, result) {
+    const ul = document.createElement("ul");
+    reasons.forEach(r => { const li = document.createElement("li"); li.textContent = r; ul.appendChild(li); });
+    let html = ul.outerHTML;
+    if (result) {
+        const parts = [];
+        if (result.k_match != null) parts.push("Keyboard match " + result.k_match + "%");
+        if (result.m_match != null) parts.push("Mouse match " + result.m_match + "%");
+        if (result.t_match != null) parts.push("Touch match " + result.t_match + "%");
+        if (parts.length) {
+            const p = document.createElement("p");
+            p.style.margin = "6px 0 0";
+            p.textContent = parts.join(" · ");
+            html += p.outerHTML;
+        }
+    }
+    return html;
+}
+
+function show(step) {
+    ["loginStep", "otpStep", "blockedStep"].forEach(id => document.getElementById(id).hidden = id !== step);
+}
+
+document.getElementById("loginButton").addEventListener("click", async () => {
+    const username = document.getElementById("username").value.trim().toLowerCase();
+    const password = document.getElementById("password").value;
+
+    if (!username || !password) { loginMessage.textContent = "Enter your username and password."; return; }
+    if (!IS_TOUCH) {
+        if (box.value !== PHRASE) { loginMessage.textContent = "Type the security phrase exactly."; return; }
+        if (downKeys.size > 0) { loginMessage.textContent = "Release all keys first."; return; }
+        if (events.length !== PHRASE.length || events.some(e => e.up === null)) {
+            clearPhrase("Incomplete typing capture – please type the phrase again."); return;
+        }
+    }
+    if (!pointerResult) { loginMessage.textContent = "Complete the mouse / touch pattern check (press Start)."; return; }
+
+    loginMessage.style.color = "#475569";
+    loginMessage.textContent = "Checking your typing behaviour...";
+
+    try {
+        const response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(IS_TOUCH
+                ? { username, password, task: pointerResult }
+                : { username, password, typed_text: box.value, events, task: pointerResult })
+        });
+        let result;
+        try {
+            result = await response.json();
+        } catch (e) {
+            loginMessage.style.color = "#b42318";
+            loginMessage.textContent = "Server error (" + response.status + "). Check the VS Code terminal for details.";
+            return;
+        }
+        loginMessage.style.color = "#b42318";
+
+        if (!response.ok) {
+            loginMessage.textContent = result.error;
+            if (response.status === 400) clearPhrase(result.error);
+            return;
+        }
+
+        if (result.next === "/account") {
+            window.location.href = "/account";
+        } else if (result.next === "otp") {
+            document.getElementById("otpReasons").innerHTML = reasonsHtml(result.reasons, result);
+            document.getElementById("demoOtp").textContent = result.demo_otp;
+            show("otpStep");
+            document.getElementById("otpInput").focus();
+        } else {
+            document.getElementById("blockedReasons").innerHTML = reasonsHtml(result.reasons, result);
+            document.getElementById("blockedRisk").textContent = result.risk_score;
+            show("blockedStep");
+        }
+    } catch (error) {
+        loginMessage.style.color = "#b42318";
+        loginMessage.textContent = "Could not reach the server.";
+    }
+});
+
+document.getElementById("otpButton").addEventListener("click", async () => {
+    const message = document.getElementById("otpMessage");
+    const response = await fetch("/api/login/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: document.getElementById("otpInput").value })
+    });
+    let result;
+    try { result = await response.json(); }
+    catch (e) { message.textContent = "Server error (" + response.status + ")."; return; }
+    if (response.ok) {
+        window.location.href = result.next;
+    } else {
+        message.textContent = result.error;
+    }
+});
+
+document.querySelectorAll(".restart").forEach(b => b.addEventListener("click", () => {
+    clearPhrase();
+    pointerResult = null;
+    pointerTask.reset();
+    document.getElementById("otpInput").value = "";
+    document.getElementById("otpMessage").textContent = "";
+    show("loginStep");
+}));
+</script>
+{% endblock %}

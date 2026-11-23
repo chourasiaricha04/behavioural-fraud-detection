@@ -1,0 +1,61 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f2f5fa; color: #1c2940; }
+[hidden] { display: none !important; }
+.demo-banner { background: #1c2940; color: #cbd5e1; text-align: center; font-size: 12px; padding: 6px; }
+header { background: white; box-shadow: 0 2px 10px rgba(28,41,64,0.06); }
+.bar { width: min(960px, 92%); margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+       padding: 14px 0; gap: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 18px; }
+.logo { width: 34px; height: 34px; border-radius: 9px; background: #2864c5; color: white; display: flex;
+        align-items: center; justify-content: center; font-size: 14px; }
+nav a { color: #2864c5; text-decoration: none; font-size: 14px; margin-left: 16px; }
+nav a.active { font-weight: bold; color: #1c2940; }
+main { width: min(960px, 92%); margin: 24px auto 40px; }
+h1 { margin: 6px 0 18px; font-size: 26px; }
+h2 { margin: 0 0 6px; font-size: 18px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } nav a { margin-left: 10px; } }
+.card { background: white; border-radius: 12px; padding: 22px; box-shadow: 0 4px 18px rgba(28,41,64,0.06); }
+.label { color: #64748b; font-size: 13px; }
+.balance { font-size: 32px; font-weight: bold; margin: 6px 0; font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+td { padding: 10px 0; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+td.amount { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.out { color: #1c2940; } .in { color: #006300; }
+.muted { color: #64748b; font-size: 13px; line-height: 1.5; }
+.pill { display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 999px; }
+.pill.COMPLETED { background: #e7f6e7; color: #006300; }
+.pill.PENDING_OTP { background: #fff5dd; color: #7a5300; }
+.pill.BLOCKED { background: #fbe9e9; color: #9b1f1f; }
+label { display: block; font-size: 14px; font-weight: bold; margin: 14px 0 6px; }
+input { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+input:focus { outline: 2px solid #2864c5; border-color: transparent; }
+button { font: inherit; font-weight: bold; padding: 12px 18px; border: none; border-radius: 8px; cursor: pointer;
+         background: #2864c5; color: white; }
+button.secondary { background: #e2e8f0; color: #1c2940; }
+.message { min-height: 20px; font-size: 14px; margin: 12px 0 0; }
+
+/* live monitoring badge */
+.monitor { display: flex; align-items: center; gap: 10px; background: white; border-radius: 12px; padding: 12px 16px;
+           box-shadow: 0 4px 18px rgba(28,41,64,0.06); margin-bottom: 18px; border-left: 5px solid #94a3b8; }
+.monitor .dot { width: 12px; height: 12px; border-radius: 50%; background: #94a3b8; flex: none; }
+.monitor .state { font-weight: bold; font-size: 14px; }
+.monitor .detail { color: #64748b; font-size: 13px; }
+.monitor.normal { border-left-color: #0ca30c; } .monitor.normal .dot { background: #0ca30c; }
+.monitor.unusual { border-left-color: #fab219; } .monitor.unusual .dot { background: #fab219; }
+.monitor.locked { border-left-color: #d03b3b; } .monitor.locked .dot { background: #d03b3b; }
+.monitor.learning .dot { background: #2864c5; animation: pulse 1.4s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* lock overlay + result boxes */
+.overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: flex; align-items: center;
+           justify-content: center; z-index: 50; padding: 16px; }
+.overlay .box { background: white; border-radius: 14px; padding: 24px; width: min(440px, 100%); }
+.result { border-radius: 10px; padding: 14px 16px; margin-top: 16px; font-size: 14px; line-height: 1.5; }
+.result.ALLOW { background: #e7f6e7; border: 1px solid #0ca30c; }
+.result.VERIFY { background: #fff5dd; border: 1px solid #fab219; }
+.result.ALERT { background: #fbe9e9; border: 1px solid #d03b3b; }
+.result .title { font-weight: bold; font-size: 16px; }
+.sms { background: white; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; }
+.sms strong { font-size: 18px; letter-spacing: 3px; }
+ul { margin: 6px 0 0; padding-left: 18px; }

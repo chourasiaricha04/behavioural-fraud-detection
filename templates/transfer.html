@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% set nav = "bank" %}{% set active = "transfer" %}
+{% block title %}Transfer money{% endblock %}
+
+{% block content %}
+<main class="page">
+    <div class="container">
+        {% include "_monitor.html" %}
+
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Payments</div>
+                <h1>Transfer money</h1>
+                <p class="lead">Before any money moves, SecureBank checks that the person using this session is still you.</p>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <form id="transferForm" autocomplete="off">
+                    <label for="beneficiary">Beneficiary name</label>
+                    <input id="beneficiary" maxlength="40" placeholder="e.g. Rahul Sharma">
+
+                    <label for="account">Account number</label>
+                    <input id="account" inputmode="numeric" maxlength="18" placeholder="6–18 digits">
+
+                    <label for="amount">Amount (₹)</label>
+                    <input id="amount" inputmode="decimal" placeholder="e.g. 2,500">
+
+                    <button type="submit" class="block" style="margin-top:20px">Send money securely</button>
+                </form>
+                <p class="message error" id="transferMessage"></p>
+
+                <div id="transferResult" hidden></div>
+
+                <div id="otpBox" hidden>
+                    <label for="otpInput">Enter the 6-digit code</label>
+                    <input id="otpInput" inputmode="numeric" maxlength="6" autocomplete="off">
+                    <button type="button" id="otpButton" class="block" style="margin-top:12px">Confirm transfer</button>
+                    <p class="message error" id="otpMessage"></p>
+                </div>
+            </div>
+
+            <div class="stack">
+                <div class="card balance-card">
+                    <div class="label">Available balance</div>
+                    <div class="balance">₹ {{ balance|inr }}</div>
+                    <div class="label">Savings account · XXXX 4821</div>
+                </div>
+                <div class="card">
+                    <h2>How this transfer is protected</h2>
+                    <table style="margin-top:8px">
+                        <tr><td><span class="chip good">ALLOW</span></td><td class="small muted">Behaviour matches you → money is sent</td></tr>
+                        <tr><td><span class="chip warn">VERIFY</span></td><td class="small muted">Unusual behaviour, or amount above ₹50,000 → one-time code</td></tr>
+                        <tr><td><span class="chip bad">ALERT</span></td><td class="small muted">Session taken over → transfer blocked and reported</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/monitor.js"></script>
+<script>
+const form = document.getElementById("transferForm");
+const message = document.getElementById("transferMessage");
+const resultBox = document.getElementById("transferResult");
+const otpBox = document.getElementById("otpBox");
+
+function showResult(result) {
+    const titles = { ALLOW: "Transfer completed", VERIFY: "One-time code needed", ALERT: "Transfer blocked" };
+    const icons = { ALLOW: "✓", VERIFY: "!", ALERT: "✕" };
+    resultBox.className = "result " + result.decision;
+    resultBox.innerHTML = "";
+    const title = document.createElement("div");
+    title.className = "title";
+    const icon = document.createElement("span");
+    icon.className = "icon";
+    icon.textContent = icons[result.decision];
+    title.append(icon, " " + titles[result.decision]);
+    const text = document.createElement("p");
+    text.style.margin = "6px 0 0";
+    text.textContent = result.message + "  Risk score: " + result.risk_score + "/100.";
+    const list = document.createElement("ul");
+    result.reasons.forEach(r => { const li = document.createElement("li"); li.textContent = r; list.appendChild(li); });
+    resultBox.append(title, text, list);
+    if (result.demo_otp) {
+        const sms = document.createElement("div");
+        sms.className = "sms";
+        sms.innerHTML = "📱 Demo SMS to registered mobile: your one-time code is <strong></strong>";
+        sms.querySelector("strong").textContent = result.demo_otp;
+        resultBox.append(sms);
+    }
+    resultBox.hidden = false;
+}
+
+form.addEventListener("submit", async e => {
+    e.preventDefault();
+    message.textContent = "";
+    otpBox.hidden = true;
+    const response = await fetch("/api/transfer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            beneficiary: document.getElementById("beneficiary").value,
+            account: document.getElementById("account").value,
+            amount: document.getElementById("amount").value
+        })
+    });
+    const result = await response.json().catch(() => ({ error: "Server error (" + response.status + ")" }));
+    if (!response.ok) { message.textContent = result.error; return; }
+    showResult(result);
+    if (result.decision === "VERIFY") { otpBox.hidden = false; document.getElementById("otpInput").focus(); }
+    if (result.decision === "ALLOW") form.reset();
+});
+
+document.getElementById("otpButton").addEventListener("click", async () => {
+    const response = await fetch("/api/transfer/otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: document.getElementById("otpInput").value })
+    });
+    const result = await response.json().catch(() => ({ error: "Server error" }));
+    if (!response.ok) { document.getElementById("otpMessage").textContent = result.error; return; }
+    otpBox.hidden = true;
+    resultBox.className = "result ALLOW";
+    resultBox.innerHTML = "<div class='title'><span class='icon'>✓</span> Transfer confirmed</div><p style='margin:6px 0 0'>The money has been sent.</p>";
+    form.reset();
+});
+</script>
+{% endblock %}

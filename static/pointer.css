@@ -1,0 +1,29 @@
+/* Mouse / touch pattern task (pointer.js) */
+.ptask { margin-top: 10px; }
+.ptask-area {
+    position: relative; height: 240px; border: 1px dashed #94a3b8; border-radius: 10px;
+    background: #f8fafc; touch-action: none; user-select: none; -webkit-user-select: none; overflow: hidden;
+}
+.ptask-hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 20px; color: #64748b; font-size: 14px; line-height: 1.5; }
+.ptask-target {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%; background: #163a7a;
+    box-shadow: 0 0 0 6px rgba(201, 162, 75, 0.35); cursor: pointer; touch-action: none;
+}
+.ptask-target[hidden], .ptask-slider[hidden], .ptask-hint[hidden], .ptask-start[hidden] { display: none !important; }
+.ptask-slider { margin-top: 12px; }
+.ptask-track {
+    position: relative; height: 48px; border-radius: 999px; background: #e2e8f0; display: flex;
+    align-items: center; justify-content: center; color: #475569; font-size: 14px; touch-action: none; user-select: none;
+}
+.ptask-handle {
+    position: absolute; left: 4px; top: 4px; width: 40px; height: 40px; border-radius: 50%; background: #163a7a;
+    color: white; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: grab;
+    touch-action: none;
+}
+.ptask-bar { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 13px; color: #475569; }
+.ptask-start {
+    border: 1px solid #c9a24b;
+    padding: 8px 16px; border: none; border-radius: 8px; background: #163a7a; color: white; font: inherit;
+    font-weight: bold; cursor: pointer; width: auto; margin: 0;
+}

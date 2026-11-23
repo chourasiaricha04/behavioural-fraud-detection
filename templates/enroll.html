@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% set nav = "public" %}{% set active = "enroll" %}
+{% block title %}Enrol behaviour{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/pointer.css">{% endblock %}
+
+{% block content %}
+<main class="page">
+    <div class="container">
+        <div class="page-head">
+            <div>
+                <div class="eyebrow">Customer enrolment</div>
+                <h1>Create your behavioural profile</h1>
+                <p class="lead">SecureBank learns how you type and how you use a mouse or touchscreen. Only timings and movements are stored &mdash; never what you type.</p>
+            </div>
+            <span class="secure-chip">● Timing data only</span>
+        </div>
+
+        <div class="stack">
+            <!-- STEP 1 -->
+            <section class="card">
+                <div class="card-head">
+                    <div class="step-title"><span class="step-num">1</span><div><h2>Customer account</h2><p>Create a demo customer, or load an existing one.</p></div></div>
+                </div>
+                <form id="registerForm">
+                    <div class="input-row">
+                        <div>
+                            <label for="username">Customer ID</label>
+                            <input id="username" type="text" placeholder="e.g. demo_user" minlength="3" maxlength="20" required autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="password">Demo password</label>
+                            <input id="password" type="password" placeholder="At least 4 characters" autocomplete="off">
+                        </div>
+                        <button type="submit">Register / Load</button>
+                    </div>
+                </form>
+                <p id="registerMessage" class="message"></p>
+            </section>
+
+            <!-- STEP 2 -->
+            <section class="card" id="enrollmentPanel" hidden>
+                <div class="card-head">
+                    <div class="step-title"><span class="step-num">2</span><div><h2>Typing rhythm</h2><p>Signed in as <strong id="activeUsername"></strong>. Type the phrase naturally 5 times &mdash; no copy-paste, no corrections.</p></div></div>
+                    <span class="chip blue">Keystroke dynamics</span>
+                </div>
+
+                <div class="phrase">{{ phrase }}</div>
+                <label for="typingBox">Type the phrase here</label>
+                <textarea id="typingBox" rows="2" placeholder="Click here and type the phrase…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+
+                <div class="button-row">
+                    <button id="saveSampleButton" type="button">Save typing sample</button>
+                    <button id="resetButton" type="button" class="secondary">Clear</button>
+                    <button id="resetProfileButton" type="button" class="secondary">Start over</button>
+                </div>
+                <p id="sampleMessage" class="message"></p>
+
+                <div class="progress-area">
+                    <p>Typing samples: <strong id="sampleCount">0</strong> / 5</p>
+                    <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+                </div>
+            </section>
+
+            <!-- STEP 3 -->
+            <section class="card" id="pointerPanel" hidden>
+                <div class="card-head">
+                    <div class="step-title"><span class="step-num">3</span><div><h2>Mouse &amp; touch pattern</h2><p>Press Start, click or tap the 8 circles as they appear, then slide to confirm. Do it 3 times with a mouse; open this page on your phone and do it 3 times there to enable touch checks.</p></div></div>
+                    <span class="chip blue">Mouse · Touch dynamics</span>
+                </div>
+                <div class="kv" style="grid-template-columns:1fr 1fr;margin-top:0">
+                    <div><span>Mouse patterns</span><strong id="mouseCount">0</strong> / 3</div>
+                    <div><span>Touch patterns</span><strong id="touchCount">0</strong> / 3</div>
+                </div>
+                <div id="pointerTask"></div>
+                <p id="pointerMessage" class="message"></p>
+            </section>
+
+            <!-- STEP 4 -->
+            <section class="card" id="verificationPanel" hidden>
+                <div class="card-head">
+                    <div class="step-title"><span class="step-num">4</span><div><h2>Test your typing profile</h2><p>Type the phrase again and see how the model scores it.</p></div></div>
+                </div>
+                <div class="phrase">{{ phrase }}</div>
+                <label for="verificationBox">Type the phrase here</label>
+                <textarea id="verificationBox" rows="2" placeholder="Type the phrase naturally…" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+                <div class="button-row">
+                    <button id="verifyButton" type="button">Check behaviour</button>
+                    <button id="resetVerification" type="button" class="secondary">Clear</button>
+                </div>
+                <p id="verificationMessage" class="message"></p>
+
+                <div id="verificationResult" hidden>
+                    <div class="kv">
+                        <div><span>Prediction</span><strong id="prediction"></strong></div>
+                        <div><span>Risk score</span><strong id="riskScore"></strong> / 100</div>
+                        <div><span>Decision</span><strong id="decision"></strong></div>
+                    </div>
+                    <p id="decisionMessage" style="margin-top:12px"></p>
+                    <ul id="reasons" class="muted small"></ul>
+                </div>
+            </section>
+
+            <!-- STATUS -->
+            <section class="card">
+                <div class="card-head">
+                    <div><h2>System status</h2><p>Database counts for this server.</p></div>
+                    <button id="refreshStatusButton" class="secondary" type="button">Refresh</button>
+                </div>
+                <pre id="statusOutput">Loading status…</pre>
+            </section>
+        </div>
+    </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/pointer.js"></script>
+<script src="/static/app.js"></script>
+{% endblock %}

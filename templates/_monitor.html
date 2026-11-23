@@ -1,0 +1,27 @@
+<!-- Live monitoring badge + lock screen (included in account.html and transfer.html) -->
+<div id="monitorBadge" class="monitor learning">
+    <span class="dot"></span>
+    <div>
+        <div class="state">Starting behavioural monitoring…</div>
+        <div class="detail"></div>
+    </div>
+    <span class="chip blue tag">Continuous authentication · every 10 s</span>
+</div>
+
+<div id="lockOverlay" class="overlay" hidden>
+    <div class="box">
+        <div class="result ALERT" style="margin-top:0">
+            <div class="title"><span class="icon">✕</span> Session locked for your security</div>
+            <p style="margin-top:6px">The way this session is being used no longer matches the account holder. Someone else may have taken over.</p>
+            <ul class="lock-reasons"></ul>
+            <div class="sms">📱 Demo SMS to your registered mobile: one-time code <strong class="lock-otp"></strong></div>
+        </div>
+        <label for="lockInput">Enter the code to continue</label>
+        <input id="lockInput" class="lock-input" inputmode="numeric" maxlength="6" autocomplete="off">
+        <div class="button-row">
+            <button type="button" class="lock-button">Unlock session</button>
+            <a class="btn secondary" href="/logout">Log out</a>
+        </div>
+        <p class="message error lock-message"></p>
+    </div>
+</div>

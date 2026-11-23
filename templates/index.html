@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behavioural Fraud Detection</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/pointer.css">
+</head>
+<body>
+    <main class="container">
+        <header>
+            <p class="eyebrow">BEHAVIOURAL BIOMETRIC SECURITY</p>
+            <h1>Financial Fraud Detection</h1>
+            <p class="subtitle">
+                Learn a user's normal typing pattern to help detect unusual access.
+            </p>
+            <p>
+                <a href="/login" style="color:#2864c5; font-weight:bold;">Demo Bank login →</a>
+                &nbsp;·&nbsp;
+                <a href="/dashboard" style="color:#2864c5; font-weight:bold;">Monitoring dashboard →</a>
+            </p>
+        </header>
+
+        <section class="panel">
+            <h2>1. Register a demo user</h2>
+            <form id="registerForm">
+                <label for="username">Choose a username and a demo password (not a real one)</label>
+                <div class="input-row">
+                    <input
+                        id="username"
+                        type="text"
+                        placeholder="e.g. demo_user"
+                        minlength="3"
+                        maxlength="20"
+                        required
+                    >
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="Demo password"
+                        autocomplete="off"
+                    >
+                    <button type="submit">Register / Load</button>
+                </div>
+            </form>
+            <p id="registerMessage" class="message"></p>
+        </section>
+
+        <section class="panel" id="enrollmentPanel" hidden>
+            <h2>2. Record your normal typing pattern</h2>
+            <p>
+                Signed in as <strong id="activeUsername"></strong>
+            </p>
+            <p class="instruction">
+                Type the phrase below naturally. Complete five samples.
+            </p>
+
+            <div class="phrase">{{ phrase }}</div>
+
+            <label for="typingBox">Type the phrase here</label>
+            <textarea
+                id="typingBox"
+                rows="3"
+                placeholder="Click here and type the phrase..."
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+            ></textarea>
+
+            <div class="button-row">
+                <button id="saveSampleButton" type="button">
+                    Save typing sample
+                </button>
+                <button id="resetButton" type="button" class="secondary">
+                    Reset
+                </button>
+                <button id="resetProfileButton" type="button" class="secondary">
+                    Start over
+                </button>
+            </div>
+
+            <p id="sampleMessage" class="message"></p>
+
+            <div class="progress-area">
+                <p>Enrollment samples: <strong id="sampleCount">0</strong> / 5</p>
+                <div class="progress-track">
+                    <div id="progressBar" class="progress-bar"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="pointerPanel" hidden>
+            <h2>2b. Record your mouse / touch pattern</h2>
+            <p class="instruction">
+                Press Start, click (or tap) the 8 circles as they appear, then slide the handle.
+                Do it 3 times with a mouse on a laptop. Open this page on your phone and do it 3 times there too,
+                to enable touch checking.
+            </p>
+            <p>Mouse patterns: <strong id="mouseCount">0</strong> / 3 &nbsp;·&nbsp; Touch patterns: <strong id="touchCount">0</strong> / 3</p>
+            <div id="pointerTask"></div>
+            <p id="pointerMessage" class="message"></p>
+        </section>
+
+        <section class="panel" id="verificationPanel" hidden>
+            <h2>3. Banking security verification</h2>
+
+            <p>Verify a new typing session against the enrolled profile.</p>
+
+            <div class="phrase">{{ phrase }}</div>
+
+            <label for="verificationBox">Enter the phrase again</label>
+
+            <textarea
+                id="verificationBox"
+                rows="3"
+                placeholder="Type the phrase naturally..."
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+            ></textarea>
+
+            <div class="button-row">
+                <button id="verifyButton" type="button">
+                    Verify Behaviour
+                </button>
+                <button id="resetVerification" type="button" class="secondary">
+                    Reset
+                </button>
+            </div>
+
+            <p id="verificationMessage" class="message"></p>
+
+            <div id="verificationResult" hidden>
+                <h3>Verification Result</h3>
+
+                <p>Prediction: <strong id="prediction"></strong></p>
+                <p>Risk Score: <strong id="riskScore"></strong> / 100</p>
+                <p>Decision: <strong id="decision"></strong></p>
+                <p id="decisionMessage"></p>
+
+                <p><strong>Why:</strong></p>
+                <ul id="reasons"></ul>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>4. System status</h2>
+            <button id="refreshStatusButton" class="secondary" type="button">
+                Refresh status
+            </button>
+            <pre id="statusOutput">Loading status...</pre>
+        </section>
+
+        <footer>
+            Demo prototype only — do not enter real passwords or banking information.
+        </footer>
+    </main>
+
+    <script src="/static/pointer.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
